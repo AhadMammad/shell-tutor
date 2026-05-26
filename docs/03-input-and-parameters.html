@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>03. User Input & Parameters — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="03">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 03</div>
+    <h1>User Input &amp; Positional Parameters</h1>
+
+    <h2>Overview</h2>
+    <p>Scripts take input two ways: <em>interactively</em> via <code>read</code>, and from
+       <em>command-line arguments</em> via the positional parameters <code>$1</code>, <code>$2</code>, …
+       Mastering both is the foundation of every reusable script.</p>
+
+    <h2>Concepts</h2>
+
+    <h3><code>read</code></h3>
+    <p>Reads one line from standard input into one or more variables.</p>
+    <ul>
+      <li><code>-p "prompt"</code> &mdash; display a prompt.</li>
+      <li><code>-s</code> &mdash; silent (don't echo typed chars). Use for passwords.</li>
+      <li><code>-t SECONDS</code> &mdash; timeout; non-zero exit if it elapses.</li>
+      <li><code>-n N</code> &mdash; return after N characters; no Enter needed.</li>
+      <li><code>-r</code> &mdash; raw mode; don't treat <code>\</code> as an escape character.</li>
+    </ul>
+<pre class="bash"><code>read -p "Name: " name
+read -p "Pass: " -s pw
+read -t 5 -p "Quick! " answer || echo "(timed out)"</code></pre>
+
+    <h3>Multi-field read</h3>
+    <p>When you list multiple variable names, <code>read</code> splits on whitespace:</p>
+<pre class="bash"><code>read first last year  # "Ada Lovelace 1815" -> three vars</code></pre>
+
+    <h3>Positional parameters</h3>
+    <table>
+      <tr><th>Var</th><th>Meaning</th></tr>
+      <tr><td><code>$0</code></td><td>Script name (path used to invoke it)</td></tr>
+      <tr><td><code>$1</code> … <code>$9</code></td><td>First through ninth arguments</td></tr>
+      <tr><td><code>${10}</code> +</td><td>10th and beyond — needs braces</td></tr>
+      <tr><td><code>$#</code></td><td>Number of arguments</td></tr>
+      <tr><td><code>"$@"</code></td><td>All args as separate quoted words (use this)</td></tr>
+      <tr><td><code>"$*"</code></td><td>All args joined into one word by <code>$IFS</code></td></tr>
+      <tr><td><code>$?</code></td><td>Exit status of the last command</td></tr>
+      <tr><td><code>$$</code></td><td>PID of the current shell</td></tr>
+      <tr><td><code>$!</code></td><td>PID of the last background command</td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong><code>"$@"</code> vs <code>"$*"</code>:</strong> almost always prefer <code>"$@"</code>.
+      It preserves each argument as a separate, quoted word. <code>"$*"</code> joins them with the first
+      character of <code>$IFS</code> (a space by default), so you lose argument boundaries.
+    </div>
+
+    <h3><code>shift</code></h3>
+    <p>Discards <code>$1</code> and shifts every other parameter down by one. Use it to iterate through
+       arguments and process them one at a time.</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-read-basic.sh</strong> — interactive prompt with <code>-p</code> and a hidden secret
+          with <code>-s</code>. Note the use of <code>${#var}</code> to get string length.</li>
+      <li><strong>02-read-multi.sh</strong> — multi-field read, then a whole-line read with
+          <code>-r</code>.</li>
+      <li><strong>03-positional-params.sh</strong> — prints every special parameter to show what each
+          one holds. Run with several arguments to see the difference.</li>
+      <li><strong>04-shift.sh</strong> — processes arguments one by one with <code>shift</code> until
+          <code>$#</code> reaches zero.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Friendly prompt</h3>
+    <p>Ask for a first name and a city using <code>read -p</code>, then print a personalized greeting.</p>
+    <h3>Task 2 — Argument echoer</h3>
+    <p>Reject zero-arg invocations with a usage message to <code>stderr</code> and exit code 1; otherwise
+       list each argument on its own indented line.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

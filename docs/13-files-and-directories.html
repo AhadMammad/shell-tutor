@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>13. Files & Directories — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="13">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 13</div>
+    <h1>File &amp; Directory Operations</h1>
+
+    <h2>Overview</h2>
+    <p>Scripts spend a lot of time interrogating the filesystem: does this path exist, what kind is it,
+       which files match a pattern, what's the biggest one? This lesson covers file tests, globbing
+       options, and the <code>find</code> command.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>File test operators</h3>
+    <table>
+      <tr><th>Op</th><th>True when path…</th></tr>
+      <tr><td><code>-e</code></td><td>exists (any type)</td></tr>
+      <tr><td><code>-f</code></td><td>is a regular file</td></tr>
+      <tr><td><code>-d</code></td><td>is a directory</td></tr>
+      <tr><td><code>-L</code></td><td>is a symlink</td></tr>
+      <tr><td><code>-p</code></td><td>is a named pipe (FIFO)</td></tr>
+      <tr><td><code>-S</code></td><td>is a socket</td></tr>
+      <tr><td><code>-r</code> / <code>-w</code> / <code>-x</code></td><td>is readable / writable / executable</td></tr>
+      <tr><td><code>-s</code></td><td>exists and is non-empty</td></tr>
+      <tr><td><code>-O</code> / <code>-G</code></td><td>is owned by current user / group</td></tr>
+      <tr><td><code>A -nt B</code></td><td>A is newer than B</td></tr>
+    </table>
+
+    <h3>Globbing</h3>
+    <p>The shell expands patterns <em>before</em> the command runs. Default behavior is conservative:
+       a non-matching pattern is passed through literally, and dotfiles are excluded.</p>
+    <table>
+      <tr><th>Pattern</th><th>Effect</th></tr>
+      <tr><td><code>*.txt</code></td><td>all <code>.txt</code> files in the current dir</td></tr>
+      <tr><td><code>?.txt</code></td><td>single-char name + <code>.txt</code></td></tr>
+      <tr><td><code>[abc]*</code></td><td>names starting with a, b, or c</td></tr>
+    </table>
+    <p>Useful <code>shopt</code> toggles:</p>
+    <ul>
+      <li><code>shopt -s nullglob</code> &mdash; unmatched globs expand to nothing instead of literal text.</li>
+      <li><code>shopt -s globstar</code> &mdash; <code>**</code> matches across directories.</li>
+      <li><code>shopt -s dotglob</code> &mdash; include hidden files in <code>*</code>.</li>
+      <li><code>shopt -s nocaseglob</code> &mdash; case-insensitive matching.</li>
+    </ul>
+
+    <h3><code>find</code></h3>
+    <p>Walks a tree, applying tests, and optionally running actions. Always GNU find on Ubuntu.</p>
+<pre class="bash"><code>find /var/log -type f -name '*.log'
+find . -type f -size +1M -mtime -7        # files &gt; 1 MiB modified in last 7 days
+find . -type f -name '*.tmp' -delete       # delete matches
+find . -type f -name '*.txt' -exec wc -l {} +
+find . -type f -print0 | xargs -0 grep -l TODO    # NUL-safe pipeline</code></pre>
+    <p>For loops over filenames, <em>always</em> use <code>-print0</code> + <code>read -r -d ''</code>
+       or <code>xargs -0</code> &mdash; spaces and newlines in filenames break naive splitting.</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-file-tests.sh</strong> — a reusable <code>describe()</code> function that prints
+          kind, size, owner, perms, and r/w/x for any path.</li>
+      <li><strong>02-globbing.sh</strong> — builds a small tree, then shows <code>*</code>,
+          <code>nullglob</code>, <code>globstar</code>, and <code>dotglob</code> in action.</li>
+      <li><strong>03-find.sh</strong> — by type, by name, by size, by mtime; <code>-exec</code> and a
+          NUL-safe loop pattern.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Safe rename</h3>
+    <p>Wrap <code>mv</code> with checks so you never silently overwrite a destination.</p>
+    <h3>Task 2 — Largest files</h3>
+    <p>Use <code>find -printf</code> + <code>sort -nr | head -5</code> to print the 5 largest regular
+       files under a directory.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

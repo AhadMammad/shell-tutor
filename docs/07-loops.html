@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>07. Loops — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="07">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 07</div>
+    <h1>Loops</h1>
+
+    <h2>Overview</h2>
+    <p>Bash offers four loop constructs: <code>for</code> (over a list), <code>for (( ;; ))</code> (C-style),
+       <code>while</code>, and <code>until</code>. Plus <code>select</code> for building interactive menus.</p>
+
+    <h2>Concepts</h2>
+
+    <h3><code>for</code> over a list</h3>
+<pre class="bash"><code>for word in red green blue; do
+  echo "$word"
+done
+
+for n in {1..5};       do echo "$n"; done    # 1 2 3 4 5
+for n in {0..10..2};   do echo "$n"; done    # 0 2 4 6 8 10
+for a in "$@";         do echo "$a"; done    # all script args, quoted-safe</code></pre>
+
+    <h3>C-style <code>for</code></h3>
+<pre class="bash"><code>for (( i = 1; i &lt;= 10; i++ )); do
+  echo "$i"
+done</code></pre>
+    <p>Useful when you need a numeric counter with custom step or terminating condition.</p>
+
+    <h3><code>while</code> and <code>until</code></h3>
+    <p><code>while</code> runs as long as the condition is true; <code>until</code> runs as long as it's
+       false.</p>
+<pre class="bash"><code>while read -r line; do
+  ...
+done &lt; file.txt
+
+until [ -e /tmp/ready ]; do sleep 1; done</code></pre>
+
+    <div class="callout tip">
+      <strong>Safe line-by-line file read:</strong>
+<pre class="bash"><code>while IFS= read -r line || [ -n "$line" ]; do
+  ...
+done &lt; "$file"</code></pre>
+      <ul>
+        <li><code>IFS=</code> stops Bash trimming leading/trailing whitespace.</li>
+        <li><code>-r</code> disables backslash escapes so <code>\n</code> in the file stays literal.</li>
+        <li>The <code>|| [ -n "$line" ]</code> tail catches a final line that lacks a trailing newline.</li>
+      </ul>
+    </div>
+
+    <h3><code>break</code> and <code>continue</code></h3>
+    <p><code>break</code> exits the innermost loop; <code>continue</code> skips to the next iteration.
+       Both accept a number to break/continue N levels: <code>break 2</code> exits two nested loops.</p>
+
+    <h3><code>select</code></h3>
+    <p>Builds a numbered menu and loops until the user picks an option or types Ctrl-D. <code>$REPLY</code>
+       holds the raw text the user typed; the named variable holds the matched menu item:</p>
+<pre class="bash"><code>PS3="Choose: "
+select item in apple banana quit; do
+  case "$item" in
+    apple|banana) echo "you picked $item" ;;
+    quit)         break ;;
+    *)            echo "invalid: $REPLY" ;;
+  esac
+done</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-for-list.sh</strong> — explicit list, brace expansion ranges, stepped ranges, and
+          iterating over <code>"$@"</code>.</li>
+      <li><strong>02-for-cstyle.sh</strong> — C-style for, backwards counting, and
+          <code>break</code>/<code>continue</code>.</li>
+      <li><strong>03-while-until.sh</strong> — <code>while</code>, <code>until</code>, and the safe
+          file-reading pattern using <code>IFS= read -r</code>.</li>
+      <li><strong>04-select-menu.sh</strong> — interactive menu built with <code>select</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Multiplication table</h3>
+    <p>Print <code>N x 1 = N</code> through <code>N x 10 = 10N</code> using a C-style <code>for</code>.</p>
+    <h3>Task 2 — Count non-empty lines</h3>
+    <p>Read a file with <code>while IFS= read -r line</code> and count lines that contain at least one
+       non-whitespace character (no <code>wc -l</code>).</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

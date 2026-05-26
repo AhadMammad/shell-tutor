@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>14. Text Processing — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="14">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 14</div>
+    <h1>Text Processing</h1>
+
+    <h2>Overview</h2>
+    <p>The classic Unix triad: <code>grep</code> finds lines, <code>sed</code> edits a stream,
+       <code>awk</code> treats each line as fields and runs a tiny program. Combined with
+       <code>cut</code>, <code>sort</code>, <code>uniq</code>, <code>tr</code>, and <code>xargs</code>,
+       they handle nearly every text-munging job.</p>
+
+    <div class="callout">
+      Ubuntu ships GNU <code>grep</code>, <code>sed</code>, and <code>gawk</code>, which support all the
+      flags shown here. macOS BSD versions differ (e.g. <code>sed -i</code> requires an explicit empty
+      argument).
+    </div>
+
+    <h2>Concepts</h2>
+
+    <h3><code>grep</code></h3>
+    <table>
+      <tr><th>Flag</th><th>Effect</th></tr>
+      <tr><td><code>-i</code></td><td>case insensitive</td></tr>
+      <tr><td><code>-v</code></td><td>invert: lines that do NOT match</td></tr>
+      <tr><td><code>-n</code></td><td>prefix line numbers</td></tr>
+      <tr><td><code>-c</code></td><td>just print the count</td></tr>
+      <tr><td><code>-o</code></td><td>print only the matched part</td></tr>
+      <tr><td><code>-q</code></td><td>quiet: exit code only (good in <code>if</code>)</td></tr>
+      <tr><td><code>-E</code></td><td>extended regex (covered in lesson 18)</td></tr>
+      <tr><td><code>-r</code></td><td>recursive into directories</td></tr>
+      <tr><td><code>-w</code></td><td>whole-word match</td></tr>
+    </table>
+
+    <h3><code>sed</code> — stream editor</h3>
+    <p>Most uses are one of: substitute, delete, or print.</p>
+<pre class="bash"><code>sed 's/old/new/'        # first match per line
+sed 's/old/new/g'       # all matches per line
+sed '/^#/d'             # delete comment lines
+sed -n '5,10p'          # print only lines 5..10
+sed -E 's/^([a-z]+)/<\1>/'   # extended regex (no backslash escapes)
+sed -i 's/foo/bar/' file.txt # in-place edit (GNU sed)</code></pre>
+
+    <h3><code>awk</code> — field-aware mini language</h3>
+    <p>Each line is split into <code>$1</code>, <code>$2</code>, … by whitespace by default (or
+       <code>-F</code> separator). <code>NR</code> = current record number, <code>NF</code> = number of
+       fields. Programs have an optional <code>BEGIN { }</code> block, per-line rules, and an
+       <code>END { }</code> block.</p>
+<pre class="bash"><code>awk '{print $1, $3}' file
+awk -F',' '$2 &gt; 100' csv
+awk '{sum += $2} END {print sum/NR}' data</code></pre>
+
+    <h3>Utility belt</h3>
+    <table>
+      <tr><th>Tool</th><th>Use</th></tr>
+      <tr><td><code>cut -d, -f2</code></td><td>extract a field (comma-delimited)</td></tr>
+      <tr><td><code>cut -c1-3</code></td><td>extract character range</td></tr>
+      <tr><td><code>sort</code></td><td>lexical sort; <code>-n</code> numeric, <code>-r</code> reverse, <code>-k2</code> by 2nd field</td></tr>
+      <tr><td><code>uniq</code></td><td>collapse consecutive duplicates; <code>-c</code> prefix count</td></tr>
+      <tr><td><code>tr 'a-z' 'A-Z'</code></td><td>character translation</td></tr>
+      <tr><td><code>tr -d ' '</code></td><td>delete characters</td></tr>
+      <tr><td><code>wc -l / -w / -c</code></td><td>line / word / byte count</td></tr>
+      <tr><td><code>xargs -n1</code></td><td>build commands from stdin tokens</td></tr>
+      <tr><td><code>xargs -I{}</code></td><td>placeholder substitution</td></tr>
+    </table>
+
+    <p>Classic recipe — top occurrences:</p>
+<pre class="bash"><code>grep ERROR app.log | sort | uniq -c | sort -nr | head -10</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-grep.sh</strong> — fixed-string and extended patterns,
+          <code>-c</code>/<code>-n</code>/<code>-o</code>/<code>-v</code>/<code>-i</code>/<code>-w</code>/<code>-q</code>.</li>
+      <li><strong>02-sed.sh</strong> — <code>s///</code>, <code>g</code>, <code>d</code>,
+          <code>-n p</code>, line-range, ERE, in-place edit.</li>
+      <li><strong>03-awk.sh</strong> — fields, filters, arithmetic, <code>-F</code>,
+          <code>BEGIN</code>/<code>END</code>.</li>
+      <li><strong>04-pipeline-toolbox.sh</strong> — <code>sort</code> + <code>uniq -c</code>,
+          <code>cut</code>, <code>tr</code>, <code>wc</code>, <code>xargs</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Top error lines</h3>
+    <p>Pipeline of <code>grep | sort | uniq -c | sort -nr | head</code> to find the 3 most repeated
+       ERROR lines in a log.</p>
+    <h3>Task 2 — Column average</h3>
+    <p>Use <code>awk</code> to compute the mean of column 2.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

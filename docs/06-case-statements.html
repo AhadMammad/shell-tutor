@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>06. Case Statements — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="06">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 06</div>
+    <h1>Case Statements &amp; Pattern Matching</h1>
+
+    <h2>Overview</h2>
+    <p><code>case</code> is the cleanest way to branch on a single value when you have many possible matches.
+       It uses Bash glob patterns, not regular expressions, and is much more readable than a long
+       <code>if/elif</code> chain.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Structure</h3>
+<pre class="bash"><code>case "$value" in
+  pattern1)
+    commands
+    ;;
+  pattern2|pattern3)     # alternation: matches either
+    commands
+    ;;
+  *)                     # default branch
+    commands
+    ;;
+esac</code></pre>
+    <p>The <code>*)</code> branch acts like <code>default</code>. Without it, an unmatched value silently
+       does nothing.</p>
+
+    <h3>Glob patterns</h3>
+    <table>
+      <tr><th>Pattern</th><th>Matches</th></tr>
+      <tr><td><code>*</code></td><td>any string, including empty</td></tr>
+      <tr><td><code>?</code></td><td>exactly one character</td></tr>
+      <tr><td><code>[abc]</code></td><td>one character from the set</td></tr>
+      <tr><td><code>[0-9]</code></td><td>one digit</td></tr>
+      <tr><td><code>[!abc]</code></td><td>one character <em>not</em> in the set</td></tr>
+      <tr><td><code>a|b</code></td><td>alternation: a or b</td></tr>
+    </table>
+    <p>Patterns are <em>not</em> regular expressions. <code>.*</code> in a pattern matches a literal
+       dot followed by anything — not "zero or more of anything".</p>
+
+    <h3>Branch terminators</h3>
+    <table>
+      <tr><th>Terminator</th><th>Behavior</th></tr>
+      <tr><td><code>;;</code></td><td>Stop. Skip the rest of the <code>case</code>. (Default choice.)</td></tr>
+      <tr><td><code>;&amp;</code></td><td>Fall through: run the <em>next</em> branch's body unconditionally.</td></tr>
+      <tr><td><code>;;&amp;</code></td><td>Continue testing remaining patterns; run any that also match.</td></tr>
+    </table>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-basic-case.sh</strong> — three exact-match branches plus a <code>*)</code>
+          default.</li>
+      <li><strong>02-glob-patterns.sh</strong> — uses extension globs and character classes inside a
+          reusable <code>classify()</code> function.</li>
+      <li><strong>03-fallthrough.sh</strong> — demonstrates <code>;&amp;</code> for unconditional
+          fallthrough (used by <code>restart</code>) and <code>;;&amp;</code> for matching multiple
+          categories.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Service controller</h3>
+    <p>Build a tiny <code>start</code>/<code>stop</code>/<code>restart</code>/<code>status</code>
+       dispatcher using <code>case</code> and <code>;&amp;</code> fallthrough for <code>restart</code>.</p>
+    <h3>Task 2 — File-type classifier</h3>
+    <p>Classify filenames by extension using <code>|</code>-separated patterns.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

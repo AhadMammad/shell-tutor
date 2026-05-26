@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>08. Functions — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="08">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 08</div>
+    <h1>Functions</h1>
+
+    <h2>Overview</h2>
+    <p>Functions group commands so you can call them by name with arguments. Bash functions are a little
+       different from functions in other languages — they don't return values directly; they return an
+       <em>exit status</em>. To return data, print it on stdout and capture with <code>$(...)</code>.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Declaration</h3>
+<pre class="bash"><code>greet() {            # POSIX form — preferred
+  echo "Hi, $1"
+}
+
+function greet {     # bash-only form
+  echo "Hi, $1"
+}</code></pre>
+
+    <h3>Parameters</h3>
+    <p>Inside a function, <code>$1</code>, <code>$2</code>, … refer to its <em>own</em> arguments
+       (not the script's). <code>$#</code> is the count, <code>"$@"</code> is the full list. <code>$0</code>
+       still refers to the script.</p>
+
+    <h3><code>return</code> vs printing</h3>
+    <ul>
+      <li><code>return N</code> sets the function's exit status (0–255). <code>0</code> means success.
+          Used for true/false predicates.</li>
+      <li>To "return" a string or number, <code>echo</code> it and the caller captures with
+          <code>$(...)</code>.</li>
+    </ul>
+<pre class="bash"><code>is_even() { (( $1 % 2 == 0 )); }     # implicit return = last command's status
+square()  { echo $(( $1 * $1 )); }   # data via stdout
+
+if is_even 4; then echo "even"; fi
+result=$(square 9)                    # 81</code></pre>
+
+    <h3><code>local</code> scope</h3>
+    <p>Variables in functions are <strong>global by default</strong>. This is a frequent footgun. Always
+       declare working variables with <code>local</code>:</p>
+<pre class="bash"><code>count() {
+  local i              # belongs to this function only
+  for (( i = 0; i &lt; 5; i++ )); do echo "$i"; done
+}</code></pre>
+
+    <h3>Recursion</h3>
+    <p>Functions can call themselves. Each call gets a new <code>$1..$N</code> and, with <code>local</code>,
+       a fresh set of working variables.</p>
+
+    <div class="callout warn">
+      <strong>Returning numbers via <code>return</code>:</strong> exit statuses are only 0–255 and 0 means
+      success. <code>return 17</code> is a status code, not a number you should treat as data. For real
+      numeric results, <code>echo</code> them and capture.
+    </div>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-basic-functions.sh</strong> — both declaration syntaxes; one example uses
+          <code>${var^^}</code> upper-case parameter expansion (covered in lesson 10).</li>
+      <li><strong>02-return-and-output.sh</strong> — true/false predicates with <code>return</code>
+          and data capture with <code>$(...)</code>.</li>
+      <li><strong>03-local-scope.sh</strong> — shows how a non-<code>local</code> variable clobbers
+          the outer scope and how <code>local</code> prevents it.</li>
+      <li><strong>04-recursion.sh</strong> — recursive <code>factorial</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — <code>is_positive</code></h3>
+    <p>A predicate that returns 0 if the argument is &gt; 0, otherwise 1. Use it in an <code>if</code>.</p>
+    <h3>Task 2 — <code>max</code> of N numbers</h3>
+    <p>Walk <code>"$@"</code> and <code>echo</code> the largest. Use <code>local</code> for working vars.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

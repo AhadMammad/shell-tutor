@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>09. Arrays — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="09">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 09</div>
+    <h1>Arrays</h1>
+
+    <h2>Overview</h2>
+    <p>Bash has two flavors of arrays: <strong>indexed</strong> (integer keys, sparse, zero-based) and
+       <strong>associative</strong> (string keys). Both hold strings only; there are no nested arrays.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Indexed arrays</h3>
+<pre class="bash"><code>fruits=(apple banana cherry)        # literal initialization
+fruits[5]="elderberry"              # sparse — indices 3, 4 stay empty
+echo "${fruits[0]}"                 # apple
+echo "${fruits[@]}"                 # all elements, each its own word
+echo "${#fruits[@]}"                # count (not max index)
+echo "${!fruits[@]}"                # all indices
+fruits+=(fig)                       # append</code></pre>
+
+    <h3>Associative arrays</h3>
+<pre class="bash"><code>declare -A capital                  # must declare with -A first
+capital[France]="Paris"
+capital[Japan]="Tokyo"
+
+declare -A score=(
+  [Ada]=97 [Linus]=88
+)
+
+echo "${capital[France]}"
+echo "${!capital[@]}"               # keys
+echo "${capital[@]}"                # values</code></pre>
+
+    <div class="callout warn">
+      <strong>Associative arrays require Bash 4+.</strong> Ubuntu 22.04 and 24.04 ship Bash 5, so you're
+      fine. On macOS the system bash is still 3.x — use <code>brew install bash</code> there if needed.
+    </div>
+
+    <h3>Iteration</h3>
+<pre class="bash"><code># By value
+for v in "${arr[@]}"; do echo "$v"; done
+
+# By index/key
+for k in "${!arr[@]}"; do echo "$k -> ${arr[$k]}"; done</code></pre>
+
+    <h3>Slicing</h3>
+<pre class="bash"><code>arr=(a b c d e f g)
+echo "${arr[@]:2:3}"   # c d e   — three from index 2
+echo "${arr[@]:4}"     # e f g   — from index 4 to end
+echo "${arr[@]: -2}"   # f g     — last two (note space before -2)</code></pre>
+
+    <h3>Membership &amp; existence</h3>
+    <p><code>[[ -v arr[key] ]]</code> is true when the key/index is set, even if its value is empty.
+       <code>unset 'arr[key]'</code> removes an entry — note the quotes to keep the brackets literal.</p>
+
+    <h3>Reading a file into an array: <code>mapfile</code></h3>
+<pre class="bash"><code>mapfile -t lines &lt; file.txt    # -t strips trailing newlines
+echo "${lines[0]}"             # first line
+echo "${#lines[@]}"            # number of lines</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-indexed-arrays.sh</strong> — literal &amp; index assignment, length, all
+          elements, indices, iteration, append, sparseness.</li>
+      <li><strong>02-associative-arrays.sh</strong> — <code>declare -A</code>, key iteration,
+          existence check with <code>-v</code>, <code>unset</code>.</li>
+      <li><strong>03-slicing-and-mapfile.sh</strong> — slicing, joining with <code>printf</code>,
+          reading a file with <code>mapfile -t</code> and <code>readarray -t</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Reverse an array</h3>
+    <p>Print the elements of <code>(10 20 30 40 50)</code> in reverse, one per line, by iterating
+       indices.</p>
+    <h3>Task 2 — Word frequency</h3>
+    <p>Count occurrences of each unique word argument using an associative array. Print results sorted
+       alphabetically.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

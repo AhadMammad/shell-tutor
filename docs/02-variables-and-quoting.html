@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>02. Variables & Quoting — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="02">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 02</div>
+    <h1>Variables &amp; Quoting</h1>
+
+    <h2>Overview</h2>
+    <p>Variables store text or numbers (everything in Bash is a string at heart). Quoting controls whether
+       Bash expands variables and command substitutions or treats them as literal text. Getting quoting
+       right is the single biggest source of bugs in shell scripts.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Assignment</h3>
+    <p>Use <code>name=value</code> with <strong>no spaces around the equals sign</strong> — spaces would
+       make Bash try to run <code>name</code> as a command:</p>
+<pre class="bash"><code>name="Ada"
+year=1815
+echo "$name $year"</code></pre>
+
+    <h3>Expansion: <code>$var</code> and <code>${var}</code></h3>
+    <p>Both forms expand the variable. Use <code>${var}</code> when the variable name borders other
+       characters that would otherwise be considered part of the name:</p>
+<pre class="bash"><code>prefix="re"
+echo "${prefix}play"      # replay
+echo "$prefixplay"        # empty — looked up $prefixplay</code></pre>
+
+    <h3>Single vs double quotes</h3>
+    <table>
+      <tr><th>Quote</th><th>Expands variables?</th><th>Expands <code>$(…)</code>?</th><th>Backslash escapes?</th></tr>
+      <tr><td>Double <code>"…"</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+      <tr><td>Single <code>'…'</code></td><td>no</td><td>no</td><td>no</td></tr>
+      <tr><td>None</td><td>yes, then <em>word-splits</em></td><td>yes, then word-splits</td><td>yes</td></tr>
+    </table>
+    <p>Default rule of thumb: <strong>always double-quote your variable expansions</strong> unless you
+       specifically need word splitting. Single quote literal strings that contain <code>$</code>.</p>
+
+    <h3>Command substitution</h3>
+    <p>Capture a command's stdout with <code>$(cmd)</code>. Prefer this over the older backtick form
+       <code>`cmd`</code>: <code>$(…)</code> nests cleanly.</p>
+<pre class="bash"><code>today=$(date +%Y-%m-%d)
+files=$(ls "$HOME" | wc -l)
+echo "$today: $files entries in home"</code></pre>
+
+    <h3>readonly &amp; unset</h3>
+    <p><code>readonly NAME=val</code> locks a variable so it cannot be reassigned. <code>unset NAME</code>
+       removes it entirely.</p>
+
+    <h3>Environment vs local variables</h3>
+    <p>A plain assignment is local to the current shell. <code>export NAME=val</code> marks it for export to
+       child processes:</p>
+<pre class="bash"><code>local_one="just here"
+export shared="seen by children"
+bash -c 'echo "$local_one / $shared"'  # prints just " / seen by children"</code></pre>
+
+    <h3>ANSI-C quoting</h3>
+    <p><code>$'…'</code> interprets backslash escapes like <code>\n</code>, <code>\t</code>, <code>\xNN</code>.
+       Useful when you need a literal tab or newline:</p>
+<pre class="bash"><code>printf '%s\n' $'col1\tcol2'</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-variables.sh</strong> — assignment, <code>${var}</code> braces, <code>readonly</code>,
+          <code>unset</code>.</li>
+      <li><strong>02-quoting.sh</strong> — single vs double vs no quotes, escapes, <code>$'…'</code>, and
+          adjacent string concatenation.</li>
+      <li><strong>03-command-substitution.sh</strong> — <code>$(…)</code>, nesting, multi-line capture,
+          and the legacy backtick form.</li>
+      <li><strong>04-environment.sh</strong> — <code>export</code> and how children inherit env vars.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Greet the host</h3>
+    <p>Print <code>&lt;USER&gt; on &lt;hostname&gt;, kernel &lt;uname -r&gt;</code> using double quotes
+       and command substitution.</p>
+    <h3>Task 2 — Literal vs expanded</h3>
+    <p>Print three lines mixing single quotes, double quotes, and backslash escapes so that
+       <code>$fruit</code> appears expanded on one line and literal on another, and a literal
+       <code>$1</code> appears on the third.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

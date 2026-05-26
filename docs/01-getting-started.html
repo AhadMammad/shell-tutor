@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>01. Getting Started — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="01">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 01</div>
+    <h1>Getting Started</h1>
+
+    <h2>Overview</h2>
+    <p>By the end of this lesson you will know what a Bash script <em>is</em>: a plain text file the kernel
+       can execute. You'll learn the shebang line, how to make a script runnable, how to print output two
+       different ways, and what an exit code is.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>The shebang line</h3>
+    <p>The very first line of a script tells the kernel which interpreter to use. The portable form on Linux
+       is <code>#!/usr/bin/env bash</code> &mdash; <code>env</code> looks up <code>bash</code> on your
+       <code>PATH</code>, so the script works whether bash lives in <code>/bin</code> or
+       <code>/usr/local/bin</code>.</p>
+<pre class="bash"><code>#!/usr/bin/env bash
+echo "Hello, shell!"</code></pre>
+
+    <h3>Making a script executable</h3>
+    <p>Bash files need the executable permission bit before the kernel will run them directly:</p>
+<pre class="bash"><code>chmod +x my-script.sh
+./my-script.sh</code></pre>
+    <p>If you skip <code>chmod</code>, you can still run the file with an explicit interpreter:
+       <code>bash my-script.sh</code>.</p>
+
+    <h3>Comments</h3>
+    <p>Anything from <code>#</code> to end of line is a comment, except on line 1 where <code>#!</code> is
+       the shebang. Use comments for the <em>why</em>, not the <em>what</em>.</p>
+
+    <h3>echo vs. printf</h3>
+    <p><code>echo</code> is the quick way to print a line of text and a trailing newline. <code>printf</code>
+       follows the C-style format string and is preferred when you need precise control:</p>
+<pre class="bash"><code>echo "Quick and easy"
+printf "Name: %-10s Score: %3d\n" "Ada" 97</code></pre>
+
+    <h3>Exit codes</h3>
+    <p>Every command returns an integer status: <code>0</code> means success, anything else means failure.
+       The most recent command's status is in the special variable <code>$?</code>. A script can choose
+       its own exit code with <code>exit N</code>.</p>
+<pre class="bash"><code>true;  echo $?     # 0
+false; echo $?     # 1
+exit 42            # caller sees 42</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>examples/01-hello.sh</strong> — the canonical first script. Prints
+          <code>Hello, shell!</code> and exits.</li>
+      <li><strong>examples/02-shebang-and-perms.sh</strong> — uses <code>$0</code>, <code>$BASH</code>,
+          and <code>$BASH_VERSION</code> to show which interpreter is running, plus
+          <code>test -x</code> to verify the execute bit.</li>
+      <li><strong>examples/03-echo-vs-printf.sh</strong> — contrasts <code>echo</code> (with and without
+          <code>-n</code>) against formatted <code>printf</code> output, then demonstrates
+          <code>$?</code> after <code>true</code> and <code>false</code>.</li>
+      <li><strong>examples/04-exit-codes.sh</strong> — exits with code <code>42</code>. Run it, then
+          <code>echo $?</code> to see the exit code propagate.</li>
+    </ol>
+
+    <div class="callout tip">
+      <strong>Try it:</strong>
+<pre class="bash"><code>chmod +x lessons/01-getting-started/examples/*.sh
+./lessons/01-getting-started/examples/01-hello.sh
+./lessons/01-getting-started/examples/04-exit-codes.sh; echo "exit was $?"</code></pre>
+    </div>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Personal banner</h3>
+    <p>Write <code>task-1.sh</code> that prints a 30-character <code>=</code> separator, a
+       <code>Hello from &lt;USER&gt;!</code> line, and another separator.
+       <em>Acceptance:</em> exactly 3 lines printed, exits with code <code>0</code>.</p>
+
+    <h3>Task 2 — Custom exit code</h3>
+    <p>Write <code>task-2.sh</code> that prints <code>Job done.</code> and exits with code <code>7</code>.</p>
+
+    <p>Reference solutions live in <code>lessons/01-getting-started/solutions/</code>.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

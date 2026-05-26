@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>12. Here Docs & Process Substitution — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="12">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 12</div>
+    <h1>Here Docs &amp; Process Substitution</h1>
+
+    <h2>Overview</h2>
+    <p>Three more redirection features: <strong>here documents</strong> (multi-line input strings),
+       <strong>here strings</strong> (single-string input), and <strong>process substitution</strong>
+       (treat a command's I/O as a file path).</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Here documents: <code>&lt;&lt;DELIM</code></h3>
+<pre class="bash"><code>cat &lt;&lt;EOF
+Hello, $USER.
+Today is $(date +%A).
+EOF</code></pre>
+    <p>Variables and command substitutions expand by default (as inside double quotes). To get a literal
+       block, <em>quote</em> the delimiter:</p>
+<pre class="bash"><code>cat &lt;&lt;'EOF'
+$USER stays literal here.
+EOF</code></pre>
+    <p>The <code>&lt;&lt;-</code> form strips leading <strong>tabs</strong> (not spaces), letting you
+       indent the heredoc with the surrounding code.</p>
+
+    <h3>Here strings: <code>&lt;&lt;&lt;</code></h3>
+<pre class="bash"><code>read -r a b c &lt;&lt;&lt; "one two three"
+grep -o 'world' &lt;&lt;&lt; "hello world"</code></pre>
+    <p>Sends exactly one string as stdin. Useful for quick reads and regex tests.</p>
+
+    <h3>Process substitution: <code>&lt;(cmd)</code> and <code>&gt;(cmd)</code></h3>
+    <p>The shell starts the named command and substitutes a path (usually <code>/dev/fd/63</code>) that
+       reads/writes from that command's stdout/stdin.</p>
+<pre class="bash"><code>diff &lt;(ls dirA) &lt;(ls dirB)             # compare two on-the-fly listings
+tee &gt;(wc -l &gt; n.txt) &lt; input.txt        # write &amp; count in parallel
+
+while read -r line; do echo "$line"; done &lt; &lt;(seq 1 5)</code></pre>
+    <p>The last form is the canonical way to <em>read into</em> a <code>while</code> loop without
+       triggering the pipeline-subshell problem from lesson 11.</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-here-doc.sh</strong> — expanded, quoted, and tab-stripped here-docs.</li>
+      <li><strong>02-here-string.sh</strong> — <code>&lt;&lt;&lt;</code> with <code>read</code>,
+          <code>grep</code>, and a regex test using <code>[[ =~ ]]</code> and
+          <code>BASH_REMATCH</code>.</li>
+      <li><strong>03-process-substitution.sh</strong> — <code>diff &lt;(…)</code>, a counter loop
+          that survives, and a <code>tee</code> fanout into multiple <code>&gt;(…)</code> readers.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Generate a config file</h3>
+    <p>Use a here-doc with variable expansion to write a config template.</p>
+    <h3>Task 2 — Compare two listings</h3>
+    <p>Use <code>comm -23 &lt;(ls A | sort) &lt;(ls B | sort)</code> to print files only in A.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

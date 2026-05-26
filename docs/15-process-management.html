@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>15. Process Management — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="15">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 15</div>
+    <h1>Process Management</h1>
+
+    <h2>Overview</h2>
+    <p>Bash can start commands in the background, wait for them, group them in subshells or current-shell
+       groups, and inspect pipeline failures. These tools turn shell scripts into modest little process
+       managers.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Background jobs: <code>&amp;</code></h3>
+    <p>Append <code>&amp;</code> to a command to run it asynchronously. The shell prints a job number and
+       PID; <code>$!</code> holds the PID of the most recently backgrounded command.</p>
+<pre class="bash"><code>sleep 5 &amp;
+echo "PID = $!"
+jobs                # list jobs in the current shell
+wait $!             # block until that PID finishes
+wait                # with no args, wait for all background children</code></pre>
+
+    <h3>Parallelism with <code>&amp;</code> + <code>wait</code></h3>
+<pre class="bash"><code>pids=()
+for url in "${URLS[@]}"; do
+  ( curl -sf "$url" &gt; "out/$(basename "$url")" ) &amp;
+  pids+=("$!")
+done
+for p in "${pids[@]}"; do wait "$p"; done</code></pre>
+
+    <h3>Subshells vs command groups</h3>
+    <table>
+      <tr><th>Form</th><th>Process</th><th>Variable changes leak out?</th></tr>
+      <tr><td><code>( … )</code></td><td>subshell (child)</td><td>no</td></tr>
+      <tr><td><code>{ …; }</code></td><td>current shell</td><td>yes</td></tr>
+    </table>
+    <p>The trailing <code>;</code> (or newline) inside <code>{ … ;}</code> is required.</p>
+
+    <h3>Pipeline exit status</h3>
+    <p>By default, a pipeline's exit status is the status of the <em>last</em> command. Failures in
+       earlier stages are masked. Fix it with:</p>
+<pre class="bash"><code>set -o pipefail
+false | true       # now exits 1, not 0</code></pre>
+    <p>You can also inspect each stage's status via the <code>PIPESTATUS</code> array right after the
+       pipeline runs (overwritten by the next command):</p>
+<pre class="bash"><code>ls /no/such | wc -l
+echo "ls=${PIPESTATUS[0]}  wc=${PIPESTATUS[1]}"</code></pre>
+
+    <h3>Job control basics</h3>
+    <ul>
+      <li><code>jobs</code> &mdash; list jobs.</li>
+      <li><code>fg %1</code> &mdash; bring job 1 to the foreground.</li>
+      <li><code>bg %1</code> &mdash; resume a stopped job in the background.</li>
+      <li><code>kill %1</code> &mdash; send SIGTERM to job 1.</li>
+      <li><code>disown</code> &mdash; detach a background job from the shell (survives exit).</li>
+    </ul>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-background-jobs.sh</strong> — two backgrounded sleeps, captured via
+          <code>$!</code>, awaited individually with <code>wait PID</code>.</li>
+      <li><strong>02-subshells-vs-groups.sh</strong> — variable-leak demo and a
+          <code>( cd … &amp;&amp; ls )</code> idiom.</li>
+      <li><strong>03-pipefail.sh</strong> — with vs without <code>pipefail</code>, plus
+          <code>PIPESTATUS</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Parallel sleeps</h3>
+    <p>Three background sleeps (1s/2s/3s) should run concurrently. Total wall time ~3s.</p>
+    <h3>Task 2 — Detect pipeline failure</h3>
+    <p>Use <code>pipefail</code> and <code>PIPESTATUS</code> to surface a failing pipeline stage.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

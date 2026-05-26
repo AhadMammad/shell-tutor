@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>11. I/O & Redirection — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="11">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 11</div>
+    <h1>I/O &amp; Redirection</h1>
+
+    <h2>Overview</h2>
+    <p>Every running command has three streams open by default: <strong>stdin</strong> (fd 0),
+       <strong>stdout</strong> (fd 1), and <strong>stderr</strong> (fd 2). Redirection lets you point
+       those streams at files or other commands.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Redirection operators</h3>
+    <table>
+      <tr><th>Operator</th><th>Effect</th></tr>
+      <tr><td><code>&gt; FILE</code></td><td>Send stdout to FILE (truncate / overwrite).</td></tr>
+      <tr><td><code>&gt;&gt; FILE</code></td><td>Send stdout to FILE, appending.</td></tr>
+      <tr><td><code>&lt; FILE</code></td><td>Read stdin from FILE.</td></tr>
+      <tr><td><code>2&gt; FILE</code></td><td>Send stderr to FILE.</td></tr>
+      <tr><td><code>2&gt;&amp;1</code></td><td>Send stderr to wherever stdout currently points.</td></tr>
+      <tr><td><code>&amp;&gt; FILE</code></td><td>Send both stdout and stderr to FILE (bash shorthand).</td></tr>
+      <tr><td><code>&gt; /dev/null</code></td><td>Discard.</td></tr>
+      <tr><td><code>&gt;&amp;-</code></td><td>Close the file descriptor.</td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>Order matters in <code>2&gt;&amp;1</code>.</strong> <code>cmd &gt; file 2&gt;&amp;1</code>
+      sends both streams to <em>file</em>. <code>cmd 2&gt;&amp;1 &gt; file</code> duplicates stderr to
+      the terminal first, <em>then</em> redirects stdout — different result.
+    </div>
+
+    <h3>Pipes <code>|</code></h3>
+    <p>Connect one command's stdout to the next's stdin. Stages run in parallel:</p>
+<pre class="bash"><code>ls /etc | grep '\.conf$' | wc -l</code></pre>
+
+    <h3><code>tee</code></h3>
+    <p>Writes stdin to one or more files and also passes it through. Useful when you want to both log
+       and view output:</p>
+<pre class="bash"><code>make 2>&amp;1 | tee build.log</code></pre>
+    <p>Add <code>-a</code> to <code>tee</code> for append mode.</p>
+
+    <h3>Subshell pitfall in pipelines</h3>
+    <p>Each stage of a pipeline runs in its own subshell. Variables assigned inside the loop body of a
+       <code>... | while read</code> pipeline are lost after the pipeline ends. Fix it with process
+       substitution:</p>
+<pre class="bash"><code># Broken:
+count=0
+seq 1 5 | while read -r n; do count=$((count+1)); done
+echo "$count"   # still 0
+
+# Working:
+count=0
+while read -r n; do count=$((count+1)); done &lt; &lt;(seq 1 5)
+echo "$count"   # 5</code></pre>
+    <p>Process substitution (<code>&lt;(cmd)</code>) is covered in detail in the next lesson.</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-stdout-stderr.sh</strong> — writes to both streams and captures each independently
+          into a temp file.</li>
+      <li><strong>02-redirect-operators.sh</strong> — <code>&gt;</code> vs <code>&gt;&gt;</code>,
+          discarding via <code>/dev/null</code>, and merging with <code>2&gt;&amp;1</code>.</li>
+      <li><strong>03-pipes-and-tee.sh</strong> — a pipeline, <code>tee</code> as a tap, and the
+          subshell counter pitfall with the <code>&lt;(seq)</code> fix.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Split stdout and stderr</h3>
+    <p>Write to both streams and verify they redirect to different files.</p>
+    <h3>Task 2 — Append a timestamped line</h3>
+    <p>Append <code>YYYY-MM-DDThh:mm:ss±zz:zz &lt;message&gt;</code> to <code>events.log</code> using
+       <code>&gt;&gt;</code> and <code>date -Is</code>.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

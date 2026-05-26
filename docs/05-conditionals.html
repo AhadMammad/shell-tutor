@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>05. Conditional Statements — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="05">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 05</div>
+    <h1>Conditional Statements</h1>
+
+    <h2>Overview</h2>
+    <p>Conditionals branch on the exit status of a command. Bash gives you <code>if/elif/else</code> and
+       a family of test operators inside <code>[ ]</code> (POSIX), <code>[[ ]]</code> (Bash, recommended),
+       and <code>(( ))</code> (arithmetic, covered in lesson 04).</p>
+
+    <h2>Concepts</h2>
+
+    <h3><code>if</code> structure</h3>
+<pre class="bash"><code>if condition; then
+  ...
+elif other_condition; then
+  ...
+else
+  ...
+fi</code></pre>
+    <p>The <em>condition</em> is any command. It's true when the command's exit status is <code>0</code>.</p>
+
+    <h3><code>[ … ]</code> vs <code>[[ … ]]</code></h3>
+    <p><code>[ … ]</code> is the POSIX <code>test</code> builtin. <code>[[ … ]]</code> is Bash-only but
+       handles unquoted variables safely, supports glob and regex matching, and uses <code>&amp;&amp;</code>
+       / <code>||</code> for combinations. <strong>In Bash scripts, prefer <code>[[ … ]]</code>.</strong></p>
+
+    <h3>Numeric tests</h3>
+    <p>Inside <code>[ ]</code> and <code>[[ ]]</code> use word operators:</p>
+    <table>
+      <tr><th>Op</th><th>Meaning</th></tr>
+      <tr><td><code>-eq</code></td><td>equal</td></tr>
+      <tr><td><code>-ne</code></td><td>not equal</td></tr>
+      <tr><td><code>-lt</code></td><td>less than</td></tr>
+      <tr><td><code>-le</code></td><td>less or equal</td></tr>
+      <tr><td><code>-gt</code></td><td>greater than</td></tr>
+      <tr><td><code>-ge</code></td><td>greater or equal</td></tr>
+    </table>
+    <p>Inside <code>(( … ))</code> use C operators (<code>== != &lt; &lt;= &gt; &gt;=</code>).</p>
+
+    <h3>String tests</h3>
+    <table>
+      <tr><th>Op</th><th>Meaning</th></tr>
+      <tr><td><code>= </code> or <code>==</code></td><td>equal (use <code>==</code> in <code>[[ ]]</code> for globs)</td></tr>
+      <tr><td><code>!=</code></td><td>not equal</td></tr>
+      <tr><td><code>-z STR</code></td><td>string is empty</td></tr>
+      <tr><td><code>-n STR</code></td><td>string is non-empty</td></tr>
+      <tr><td><code>&lt;</code>, <code>&gt;</code> (in <code>[[ ]]</code>)</td><td>lexical order</td></tr>
+    </table>
+
+    <h3>File tests</h3>
+    <table>
+      <tr><th>Op</th><th>True when path…</th></tr>
+      <tr><td><code>-e</code></td><td>exists (any type)</td></tr>
+      <tr><td><code>-f</code></td><td>is a regular file</td></tr>
+      <tr><td><code>-d</code></td><td>is a directory</td></tr>
+      <tr><td><code>-L</code></td><td>is a symbolic link</td></tr>
+      <tr><td><code>-r/-w/-x</code></td><td>is readable / writable / executable</td></tr>
+      <tr><td><code>-s</code></td><td>exists and is non-empty</td></tr>
+      <tr><td><code>A -nt B</code></td><td>A is newer than B</td></tr>
+      <tr><td><code>A -ot B</code></td><td>A is older than B</td></tr>
+    </table>
+
+    <h3>Short-circuit chains: <code>&amp;&amp;</code> and <code>||</code></h3>
+    <p>Run the next command only on success (<code>&amp;&amp;</code>) or only on failure
+       (<code>||</code>). Handy for terse one-liners:</p>
+<pre class="bash"><code>mkdir -p out && echo "ready"
+grep -q error log || echo "no errors"</code></pre>
+
+    <div class="callout warn">
+      <strong>Gotcha:</strong> <code>cmd1 &amp;&amp; cmd2 || cmd3</code> is <em>not</em> a true
+      if/else: <code>cmd3</code> runs if either <code>cmd1</code> or <code>cmd2</code> fails. Use a
+      real <code>if</code> when you need true exclusion.
+    </div>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-if-else.sh</strong> — classic 3-branch sign check and a non-<code>[ ]</code>
+          condition that tests <code>grep -q</code>.</li>
+      <li><strong>02-test-operators.sh</strong> — every common numeric/string/file operator inside
+          <code>[ ]</code>.</li>
+      <li><strong>03-double-bracket.sh</strong> — <code>[[ ]]</code> with glob matching
+          (<code>==</code> patterns) and regex matching (<code>=~</code>).</li>
+      <li><strong>04-short-circuit.sh</strong> — <code>&amp;&amp;</code> / <code>||</code>
+          chains, including a ping check.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Grade calculator</h3>
+    <p>Take a score 0–100 and print A/B/C/D/F. Reject invalid input.</p>
+    <h3>Task 2 — File describer</h3>
+    <p>Use file-test operators to describe a path as nonexistent, directory, executable file, regular
+       file, or other.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

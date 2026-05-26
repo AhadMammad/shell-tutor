@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>04. Arithmetic — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="04">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 04</div>
+    <h1>Arithmetic</h1>
+
+    <h2>Overview</h2>
+    <p>Bash does <em>integer</em> arithmetic natively. There are four mechanisms — <code>$((…))</code>,
+       <code>((…))</code>, <code>let</code>, and the external <code>expr</code> — and one workaround
+       (<code>bc</code> / <code>awk</code>) for floating point.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Arithmetic expansion: <code>$(( … ))</code></h3>
+    <p>Evaluates the expression inside and substitutes its value. Inside, you can write variable names
+       without the leading <code>$</code>:</p>
+<pre class="bash"><code>a=7; b=3
+echo $(( a + b ))   # 10
+echo $(( a * b ))   # 21
+echo $(( a / b ))   # 2  (integer division)
+echo $(( a % b ))   # 1
+echo $(( a ** b ))  # 343 (exponent)</code></pre>
+
+    <h3>Arithmetic command: <code>(( … ))</code></h3>
+    <p>Like <code>$((…))</code> but used as a <em>statement</em>. Its exit status is 0 when the result is
+       non-zero — exactly what <code>if</code> wants. Great for counters and conditions:</p>
+<pre class="bash"><code>(( i++ ))
+(( total += amount ))
+if (( score >= 90 )); then echo "A"; fi</code></pre>
+
+    <h3>Operators</h3>
+    <p>All the C operators work: <code>+ - * / % **</code>, comparison <code>== != &lt; &lt;= &gt; &gt;=</code>,
+       logical <code>&amp;&amp; || !</code>, bitwise <code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code>, and compound
+       assignment <code>+= -= *= /= %= **= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code>. Pre- and
+       post-increment/decrement (<code>++var</code>, <code>var--</code>) are supported.</p>
+
+    <h3><code>let</code> and <code>expr</code></h3>
+    <p><code>let</code> is a builtin that takes one quoted arithmetic expression per argument. It exists
+       mainly for historical reasons; <code>((…))</code> is friendlier.</p>
+    <p><code>expr</code> is an <strong>external program</strong>, so every operator and operand is a
+       shell argument — you must space them out and escape <code>*</code>. Avoid it in new code.</p>
+
+    <h3>Different bases</h3>
+    <p>Inside arithmetic context, <code>BASE#NUMBER</code> reads a number in any base from 2 to 64:</p>
+<pre class="bash"><code>echo $(( 16#ff ))    # 255
+echo $(( 2#1010 ))   # 10
+echo $(( 8#17 ))     # 15</code></pre>
+
+    <h3>Floating point</h3>
+    <p>Bash arithmetic is <em>integer-only</em>. For decimals, pipe to <code>bc -l</code> or use
+       <code>awk</code>:</p>
+<pre class="bash"><code>half=$(echo "scale=2; 7/2" | bc)   # 3.50
+ratio=$(awk 'BEGIN{printf "%.3f", 22/7}')</code></pre>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-expansion.sh</strong> — every basic operator inside <code>$((…))</code>.</li>
+      <li><strong>02-arith-command.sh</strong> — <code>(( … ))</code> as a statement, increments,
+          and an <code>if (( … ))</code> condition.</li>
+      <li><strong>03-let-and-expr.sh</strong> — the older <code>let</code> and <code>expr</code>,
+          base conversion, and a <code>bc</code> floating-point example.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Rectangle area</h3>
+    <p>Take width and height as arguments, print <code>w x h = area</code>. Reject missing args.</p>
+    <h3>Task 2 — Sum the arguments</h3>
+    <p>Accept N integer arguments and print their sum; print <code>0</code> if none.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shell Tutor — Bash Scripting Tutorial</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="lesson-num">SHELL TUTOR</div>
+    <h1>A Bash Scripting Tutorial</h1>
+    <p>Twenty hands-on lessons that take you from "what is a shebang?" to a working backup-and-monitoring tool.
+       Every example is a runnable script, every lesson has practice tasks with reference solutions, and every
+       Bash concept gets a plain-English explanation.</p>
+
+    <div class="callout tip">
+      <strong>Verified on Ubuntu 22.04 / 24.04.</strong> All scripts use Bash 5 and the GNU coreutils that ship
+      with Ubuntu — no extra packages required.
+    </div>
+
+    <h2>How to use the tutorial</h2>
+    <ol>
+      <li>Open the lesson's HTML doc (left sidebar) and read the <em>Overview</em> + <em>Concepts</em>.</li>
+      <li>Run the <code>examples/*.sh</code> scripts in the matching <code>lessons/NN-…</code> folder.</li>
+      <li>Attempt each task in <code>tasks/</code> before peeking at the matching <code>solutions/</code> script.</li>
+      <li>Move to the next lesson via the prev/next links at the bottom of each page.</li>
+    </ol>
+
+    <h2>Quick start on Ubuntu</h2>
+    <pre class="bash"><code>cd shell-tutor
+find lessons -name '*.sh' -exec chmod +x {} +
+chmod +x run-all.sh
+
+# Run a single example
+./lessons/01-getting-started/examples/01-hello.sh
+
+# Or smoke-test every non-interactive example at once
+./run-all.sh</code></pre>
+
+    <h2>Curriculum</h2>
+    <div class="lesson-grid">
+      <div class="lesson-card"><div class="num">01</div><a href="01-getting-started.html">Getting Started</a><div class="desc">Shebang, running scripts, comments, echo, printf, exit codes.</div></div>
+      <div class="lesson-card"><div class="num">02</div><a href="02-variables-and-quoting.html">Variables &amp; Quoting</a><div class="desc">Assignment, single vs double quotes, command substitution.</div></div>
+      <div class="lesson-card"><div class="num">03</div><a href="03-input-and-parameters.html">Input &amp; Parameters</a><div class="desc">read, positional params, $@ vs $*, shift, exit status.</div></div>
+      <div class="lesson-card"><div class="num">04</div><a href="04-arithmetic.html">Arithmetic</a><div class="desc">$((…)), ((…)), let, expr, operators, base conversion.</div></div>
+      <div class="lesson-card"><div class="num">05</div><a href="05-conditionals.html">Conditionals</a><div class="desc">if/elif/else, [ ] vs [[ ]], file/string/numeric tests.</div></div>
+      <div class="lesson-card"><div class="num">06</div><a href="06-case-statements.html">Case Statements</a><div class="desc">case + glob patterns, ;; ;& ;;& fallthrough.</div></div>
+      <div class="lesson-card"><div class="num">07</div><a href="07-loops.html">Loops</a><div class="desc">for, for ((;;)), while, until, break/continue, select.</div></div>
+      <div class="lesson-card"><div class="num">08</div><a href="08-functions.html">Functions</a><div class="desc">Defining, params, return, local scope, recursion.</div></div>
+      <div class="lesson-card"><div class="num">09</div><a href="09-arrays.html">Arrays</a><div class="desc">Indexed &amp; associative arrays, slicing, iteration.</div></div>
+      <div class="lesson-card"><div class="num">10</div><a href="10-string-manipulation.html">Strings</a><div class="desc">Parameter expansion, slicing, replace, trim, case.</div></div>
+      <div class="lesson-card"><div class="num">11</div><a href="11-io-redirection.html">I/O &amp; Redirection</a><div class="desc">stdin/stdout/stderr, pipes, tee, &amp;>, /dev/null.</div></div>
+      <div class="lesson-card"><div class="num">12</div><a href="12-here-docs-and-process-sub.html">Here Docs &amp; Proc Sub</a><div class="desc">&lt;&lt;EOF, &lt;&lt;&lt;, &lt;(cmd), >(cmd).</div></div>
+      <div class="lesson-card"><div class="num">13</div><a href="13-files-and-directories.html">Files &amp; Directories</a><div class="desc">File tests, find, glob, globstar, safe iteration.</div></div>
+      <div class="lesson-card"><div class="num">14</div><a href="14-text-processing.html">Text Processing</a><div class="desc">grep, sed, awk, cut, sort, uniq, tr, xargs.</div></div>
+      <div class="lesson-card"><div class="num">15</div><a href="15-process-management.html">Process Management</a><div class="desc">&amp;, jobs, wait, $!, subshells, pipefail.</div></div>
+      <div class="lesson-card"><div class="num">16</div><a href="16-signals-and-traps.html">Signals &amp; Traps</a><div class="desc">trap EXIT/INT/TERM/ERR, cleanup patterns.</div></div>
+      <div class="lesson-card"><div class="num">17</div><a href="17-error-handling.html">Error Handling</a><div class="desc">set -euo pipefail, trap ERR, set -x debugging.</div></div>
+      <div class="lesson-card"><div class="num">18</div><a href="18-regular-expressions.html">Regular Expressions</a><div class="desc">[[ =~ ]], BASH_REMATCH, grep -E, sed -E.</div></div>
+      <div class="lesson-card"><div class="num">19</div><a href="19-getopts.html">getopts &amp; CLI</a><div class="desc">Short opts, long opts, --, usage, env fallbacks.</div></div>
+      <div class="lesson-card"><div class="num">20</div><a href="20-capstone.html">Capstone</a><div class="desc">Real-world backup &amp; monitoring tool combining everything.</div></div>
+    </div>
+
+    <h2>Conventions</h2>
+    <ul>
+      <li>Every script starts with <code>#!/usr/bin/env bash</code>.</li>
+      <li>Lessons 1–16 use relaxed mode; lesson 17 onward enables <code>set -euo pipefail</code>.</li>
+      <li>Comments are short and only explain the <em>why</em> or non-obvious behavior.</li>
+      <li>No <code>sudo</code>, no network, no installs beyond what Ubuntu ships.</li>
+    </ul>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

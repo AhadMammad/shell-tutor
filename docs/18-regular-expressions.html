@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>18. Regular Expressions — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="18">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 18</div>
+    <h1>Regular Expressions in Bash</h1>
+
+    <h2>Overview</h2>
+    <p>Bash speaks two regex dialects: the native <code>[[ string =~ regex ]]</code> operator
+       (Extended Regex, same as <code>grep -E</code> / <code>sed -E</code>), and the older Basic Regex
+       used by <code>grep</code> / <code>sed</code> without <code>-E</code>. Stick with ERE.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Bash regex with <code>[[ =~ ]]</code></h3>
+<pre class="bash"><code>if [[ $email =~ ^([a-z0-9._%+-]+)@([a-z0-9.-]+\.[a-z]{2,})$ ]]; then
+  user=${BASH_REMATCH[1]}
+  domain=${BASH_REMATCH[2]}
+fi</code></pre>
+    <p>Rules to remember:</p>
+    <ul>
+      <li><strong>Do not quote</strong> the regex on the right of <code>=~</code> — quoting makes it a
+          literal pattern. Assign to a helper variable if it gets unwieldy:
+          <code>re='^[0-9]+$'; [[ $s =~ $re ]]</code>.</li>
+      <li>Captures populate the <code>BASH_REMATCH</code> array. Index 0 is the whole match.</li>
+      <li>Bash supports ERE: <code>?</code>, <code>+</code>, <code>{n,m}</code>, alternation, and
+          groups without backslash-escaping.</li>
+    </ul>
+
+    <h3>Common ERE syntax</h3>
+    <table>
+      <tr><th>Token</th><th>Matches</th></tr>
+      <tr><td><code>.</code></td><td>any single character</td></tr>
+      <tr><td><code>*</code> / <code>+</code> / <code>?</code></td><td>0+, 1+, 0 or 1 of the previous</td></tr>
+      <tr><td><code>{n,m}</code></td><td>between n and m of the previous</td></tr>
+      <tr><td><code>^</code> / <code>$</code></td><td>start / end of line</td></tr>
+      <tr><td><code>[abc]</code> / <code>[^abc]</code></td><td>class / negated class</td></tr>
+      <tr><td><code>[a-z]</code> / <code>[0-9]</code></td><td>ranges</td></tr>
+      <tr><td><code>(a|b)</code></td><td>alternation</td></tr>
+      <tr><td><code>\.</code></td><td>literal dot</td></tr>
+      <tr><td><code>[[:digit:]]</code></td><td>POSIX class (locale-aware)</td></tr>
+    </table>
+
+    <h3><code>grep -E</code> and <code>sed -E</code></h3>
+    <p>Both accept the same ERE syntax as <code>[[ =~ ]]</code>. <code>grep -Eo</code> prints only the
+       matched substring(s); great for extraction. <code>sed -E 's/(re)/\1/'</code> uses
+       <code>\1</code>, <code>\2</code>, … as backreferences.</p>
+
+    <div class="callout warn">
+      <strong>BRE vs ERE.</strong> Without <code>-E</code>, <code>grep</code> uses BRE where you must
+      backslash-escape <code>(</code>, <code>)</code>, <code>{</code>, <code>}</code>, <code>+</code>,
+      <code>?</code>, and <code>|</code>. Just pass <code>-E</code> (or use <code>grep -P</code> for
+      Perl regex on Ubuntu) and skip the headaches.
+    </div>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-bash-regex.sh</strong> — email validation with two capture groups,
+          <code>BASH_REMATCH</code>, and a digits-after-letters test.</li>
+      <li><strong>02-grep-sed-regex.sh</strong> — extracting dates with <code>grep -Eo</code>, ERE
+          alternation, and <code>sed -E</code> with backreferences.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Validate IPv4</h3>
+    <p>Use <code>[[ =~ ]]</code> with four capture groups; reject any octet &gt; 255.</p>
+    <h3>Task 2 — Extract emails</h3>
+    <p><code>grep -Eo</code> + <code>sort -u</code> from a file.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

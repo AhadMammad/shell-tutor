@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>17. Error Handling & Debugging — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="17">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 17</div>
+    <h1>Error Handling &amp; Debugging</h1>
+
+    <h2>Overview</h2>
+    <p>Default Bash is forgiving — failures slide by, typos in variable names yield empty strings, and
+       broken pipelines look successful. "Strict mode" plus an <code>ERR</code> trap turns Bash into a
+       script-writing tool you can rely on.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Strict mode: <code>set -Eeuo pipefail</code></h3>
+    <table>
+      <tr><th>Flag</th><th>Effect</th></tr>
+      <tr><td><code>-e</code></td><td>Exit on any unhandled command failure.</td></tr>
+      <tr><td><code>-u</code></td><td>Reference to an unset variable is an error.</td></tr>
+      <tr><td><code>-o pipefail</code></td><td>Pipeline fails if <em>any</em> stage fails.</td></tr>
+      <tr><td><code>-E</code></td><td>ERR trap is inherited by functions, subshells, &amp; <code>$(...)</code>.</td></tr>
+    </table>
+<pre class="bash"><code>#!/usr/bin/env bash
+set -Eeuo pipefail
+IFS=$'\n\t'</code></pre>
+    <p>Drop these four lines at the top of every non-trivial script. <code>IFS</code> reset tightens
+       word-splitting (only newlines and tabs split words; spaces don't).</p>
+
+    <h3>Opting out for a single command</h3>
+<pre class="bash"><code>maybe_fail || true
+if ! grep -q foo file; then ...; fi
+ls /maybe 2&gt;/dev/null || true</code></pre>
+    <p>An <code>if</code> condition or a command on the left of <code>&amp;&amp;</code>/<code>||</code>
+       doesn't trigger <code>-e</code>.</p>
+
+    <h3>Inherit errexit into <code>$(...)</code></h3>
+    <p>By default <code>set -e</code> is suspended inside command substitutions, so a failure inside
+       <code>$(cmd; cmd)</code> won't abort the script. Enable <code>shopt -s inherit_errexit</code> to
+       fix this in Bash 4.4+.</p>
+
+    <h3>ERR trap with line info</h3>
+<pre class="bash"><code>on_err() {
+  local rc=$?
+  echo "ERROR: line $1: exit $rc while running: $BASH_COMMAND" &gt;&amp;2
+}
+trap 'on_err $LINENO' ERR</code></pre>
+    <p>Quote the trap argument so <code>$LINENO</code> is expanded <em>when the trap fires</em>, not
+       when it's registered.</p>
+
+    <h3>Debugging with <code>set -x</code></h3>
+    <p><code>set -x</code> ("xtrace") prints every command before it runs. Toggle locally:</p>
+<pre class="bash"><code>set -x
+risky_section
+set +x</code></pre>
+    <p>Make the trace prefix useful by customizing <code>PS4</code>:</p>
+<pre class="bash"><code>export PS4='+ ${BASH_SOURCE##*/}:${LINENO}:${FUNCNAME[0]:-main}: '</code></pre>
+    <p>Or trigger xtrace conditionally:</p>
+<pre class="bash"><code>[[ -n "${DEBUG:-}" ]] &amp;&amp; set -x</code></pre>
+
+    <h3>Useful diagnostic variables</h3>
+    <table>
+      <tr><th>Var</th><th>Value</th></tr>
+      <tr><td><code>$LINENO</code></td><td>Line number of the current command.</td></tr>
+      <tr><td><code>$BASH_LINENO[@]</code></td><td>Call-chain line numbers.</td></tr>
+      <tr><td><code>$BASH_SOURCE[@]</code></td><td>Call-chain source files.</td></tr>
+      <tr><td><code>$FUNCNAME[@]</code></td><td>Call-chain function names.</td></tr>
+      <tr><td><code>$BASH_COMMAND</code></td><td>The command currently being executed.</td></tr>
+    </table>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-strict-mode.sh</strong> — turns on the four-option strict mode and shows
+          <code>|| true</code> as the per-command opt-out.</li>
+      <li><strong>02-err-trap.sh</strong> — installs an ERR trap that reports line number and the
+          failing command.</li>
+      <li><strong>03-xtrace.sh</strong> — friendlier <code>PS4</code> + a scoped
+          <code>set -x</code> / <code>set +x</code>.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Strict template</h3>
+    <p>Build a starter script with strict mode, a <code>die()</code> helper, and an ERR trap.</p>
+    <h3>Task 2 — Conditional xtrace</h3>
+    <p>Enable <code>set -x</code> only when <code>DEBUG=1</code> is set in the environment.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

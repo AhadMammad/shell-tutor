@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>20. Capstone — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="20">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 20 — Capstone</div>
+    <h1>Backup &amp; Monitoring Tool</h1>
+
+    <h2>Overview</h2>
+    <p>The capstone pulls every previous lesson together into two production-shaped scripts:</p>
+    <ul>
+      <li><code>backup.sh</code> &mdash; archives a source directory into a timestamped
+          <code>.tar.gz</code>, with retention, exclusion patterns, dry-run mode, a single-instance
+          lock, structured logging, and proper error handling.</li>
+      <li><code>monitor.sh</code> &mdash; reports a one-line system health summary (host, uptime,
+          load, memory %, disk %, process count), optionally as JSON, with a usage-threshold check.</li>
+    </ul>
+
+    <h2>Concepts demonstrated</h2>
+    <table>
+      <tr><th>Concept</th><th>Where</th></tr>
+      <tr><td>Strict mode (<code>set -Eeuo pipefail</code>)</td><td>top of both scripts (lesson 17)</td></tr>
+      <tr><td><code>inherit_errexit</code></td><td>top of <code>backup.sh</code> (lesson 17)</td></tr>
+      <tr><td>Manual long-option parsing</td><td>argument loop (lesson 19)</td></tr>
+      <tr><td>Indexed arrays</td><td><code>EXCLUDES</code>, <code>tar_args</code>, <code>existing</code> (lesson 9)</td></tr>
+      <tr><td>Parameter expansion</td><td><code>${SRC%/}</code>, <code>${src_base##*/}</code>, <code>${BACKUP_LOG:-/tmp/backup.log}</code> (lessons 2, 10)</td></tr>
+      <tr><td><code>flock</code> single-instance lock</td><td><code>exec 9&gt;…; flock -n 9</code> (lesson 15)</td></tr>
+      <tr><td>EXIT &amp; ERR traps</td><td>partial-archive cleanup &amp; error log (lesson 16, 17)</td></tr>
+      <tr><td>Here-doc help text</td><td><code>usage()</code> (lesson 12)</td></tr>
+      <tr><td>Pipelines + <code>tee</code></td><td>structured logging (lesson 11)</td></tr>
+      <tr><td><code>find -printf</code> + <code>sort -n</code></td><td>retention pruning (lessons 13, 14)</td></tr>
+      <tr><td><code>mapfile -t</code></td><td>read existing archives into an array (lesson 9)</td></tr>
+      <tr><td>Regex validation</td><td><code>[[ $KEEP =~ ^[0-9]+$ ]]</code> (lesson 18)</td></tr>
+      <tr><td><code>awk</code> arithmetic</td><td>memory percentage in <code>monitor.sh</code> (lesson 14)</td></tr>
+    </table>
+
+    <h2>Workflow</h2>
+
+    <h3>backup.sh</h3>
+    <ol>
+      <li><strong>Parse arguments</strong> — long-option <code>case</code> loop; collects
+          <code>--exclude</code> patterns into an array.</li>
+      <li><strong>Validate</strong> — <code>--src</code> must be an existing directory;
+          <code>--keep</code> must be numeric.</li>
+      <li><strong>Acquire lock</strong> — open fd 9 on a lock file and <code>flock -n 9</code>. If a
+          sibling run holds it, log "already running" and exit 0 (safe for cron).</li>
+      <li><strong>Set traps</strong> — EXIT removes any leftover <code>.part</code> file; ERR logs the
+          failing line and command.</li>
+      <li><strong>Build tar argv</strong> — start from <code>tar --create --gzip --file FILE</code>,
+          append <code>--verbose</code> and <code>--exclude=PAT</code> as needed, finish with
+          <code>--directory PARENT BASENAME</code> for clean paths inside the archive.</li>
+      <li><strong>Create archive</strong> — write to <code>FILE.part</code>, then atomically
+          <code>mv</code> to the final name. (If the script dies mid-tar, the EXIT trap removes the
+          partial.)</li>
+      <li><strong>Retention</strong> — list all existing archives matching the source-name pattern
+          sorted by mtime ascending, then delete the leading <code>(count - KEEP)</code> entries.</li>
+      <li><strong>Disk report</strong> — log free space at the destination.</li>
+    </ol>
+
+    <h3>monitor.sh</h3>
+    <ol>
+      <li><strong>Parse</strong> <code>--json</code> and <code>--threshold</code>.</li>
+      <li><strong>Gather</strong> uptime from <code>/proc/uptime</code>, load from
+          <code>/proc/loadavg</code>, memory from <code>/proc/meminfo</code> with <code>awk</code>,
+          disk from <code>df --output</code>, and process count via <code>ls /proc</code>.</li>
+      <li><strong>Format</strong> as one human-readable line or one JSON line via
+          <code>printf</code>.</li>
+      <li><strong>Threshold check</strong> — exit code 2 if memory or disk exceeds the threshold.</li>
+    </ol>
+
+    <h2>Try it on your Ubuntu VM</h2>
+<pre class="bash"><code>chmod +x lessons/20-capstone/examples/*.sh
+
+# Safe dry run — won't write anything.
+./lessons/20-capstone/examples/backup.sh \
+    --src /etc --dst /tmp/shell-tutor-backups --keep 3 --dry-run --verbose
+
+# Real run.
+./lessons/20-capstone/examples/backup.sh \
+    --src /etc --dst /tmp/shell-tutor-backups --keep 3 \
+    --exclude '*/cache/*'
+
+# Inspect the log.
+cat /tmp/backup.log
+
+# System monitor.
+./lessons/20-capstone/examples/monitor.sh
+./lessons/20-capstone/examples/monitor.sh --json
+./lessons/20-capstone/examples/monitor.sh --threshold 50</code></pre>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Add <code>--encrypt RECIPIENT</code></h3>
+    <p>Pipe <code>tar</code> through <code>gpg --encrypt --recipient RECIPIENT</code> and update
+       retention to match the new <code>.tar.gz.gpg</code> extension.</p>
+    <h3>Task 2 — Compose <code>backup.sh</code> + <code>monitor.sh</code></h3>
+    <p>Write a wrapper that runs a dry-run backup, then runs monitor in JSON mode, and prints a single
+       summary line. Use strict mode and an ERR trap. Propagate the backup's exit code.</p>
+
+    <div class="callout tip">
+      <strong>Where to go from here.</strong> Real production backup tools add: <em>incremental</em>
+      mode (tar's <code>-g</code> snapshot file), per-host config files, restic/borg integration,
+      <em>tested</em> restore procedures, and offsite copy (S3, rsync to a remote host). Use what
+      you've built here as the skeleton.
+    </div>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

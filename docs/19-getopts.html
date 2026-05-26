@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>19. getopts & CLI Arguments — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="19">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 19</div>
+    <h1>getopts &amp; Robust CLI Arguments</h1>
+
+    <h2>Overview</h2>
+    <p>A robust shell tool accepts short options (<code>-v</code>, <code>-o FILE</code>), long options
+       (<code>--verbose</code>, <code>--output FILE</code>), <code>--</code> end-of-options marker, and
+       prints a clear usage message. Bash's built-in <code>getopts</code> handles short options; long
+       options require a hand-rolled <code>case</code> loop.</p>
+
+    <h2>Concepts</h2>
+
+    <h3><code>getopts</code> basics</h3>
+<pre class="bash"><code>while getopts ":vo:n:h" opt; do
+  case "$opt" in
+    v) verbose=1 ;;
+    o) output=$OPTARG ;;
+    n) count=$OPTARG ;;
+    h) usage; exit 0 ;;
+    \?) echo "unknown option: -$OPTARG" &gt;&amp;2; exit 2 ;;
+    :)  echo "-$OPTARG needs an argument" &gt;&amp;2; exit 2 ;;
+  esac
+done
+shift $(( OPTIND - 1 ))</code></pre>
+    <p>Key points:</p>
+    <ul>
+      <li>The <code>optstring</code> lists accepted letters. Append <code>:</code> to a letter to mark
+          it as taking a value (consumed into <code>OPTARG</code>).</li>
+      <li>A <strong>leading <code>:</code></strong> in the optstring switches getopts to silent mode:
+          unknown options surface as <code>\?</code> and missing arguments as <code>:</code>, with the
+          offending letter in <code>OPTARG</code>. This lets <em>you</em> control the error message.</li>
+      <li><code>OPTIND</code> is the index of the next unprocessed argument. <code>shift $(( OPTIND - 1 ))</code>
+          removes everything getopts handled.</li>
+      <li>Combined short options work: <code>-va</code> is the same as <code>-v -a</code>.</li>
+    </ul>
+
+    <h3>Long options by hand</h3>
+    <p><code>getopts</code> doesn't speak <code>--long</code>. Parse them with a <code>while $# -gt 0</code>
+       loop:</p>
+<pre class="bash"><code>while [ $# -gt 0 ]; do
+  case "$1" in
+    --name)        name=$2; shift 2 ;;
+    --name=*)      name=${1#--name=}; shift ;;
+    --upper)       upper=1; shift ;;
+    --help)        usage; exit 0 ;;
+    --)            shift; positional+=("$@"); break ;;
+    --*)           echo "unknown: $1" &gt;&amp;2; exit 2 ;;
+    *)             positional+=("$1"); shift ;;
+  esac
+done
+set -- "${positional[@]}"</code></pre>
+    <p>Handle <em>both</em> <code>--name VALUE</code> and <code>--name=VALUE</code>. The <code>--</code>
+       case ends option parsing.</p>
+
+    <h3>Env-var defaults</h3>
+    <p>A common Unix convention: let users override defaults with an environment variable, override
+       again with a flag. Parameter expansion makes this one-liner:</p>
+<pre class="bash"><code>output=${OUTPUT:-/tmp/default.log}    # env wins over hardcoded default
+# ...then flag parsing may set output explicitly...</code></pre>
+
+    <h3>Usage helpers</h3>
+    <p>Always provide a <code>usage()</code> function that prints to stderr. Print it on
+       <code>-h</code>/<code>--help</code> (to stdout, exit 0) and on argument errors (to stderr,
+       exit 2). Use a here-doc for readability.</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-getopts-short.sh</strong> — <code>-v</code>, <code>-o FILE</code>,
+          <code>-n COUNT</code>, <code>-h</code> with proper error messages and
+          <code>shift $((OPTIND-1))</code>.</li>
+      <li><strong>02-long-opts-manual.sh</strong> — equivalent functionality with
+          <code>--verbose</code>, <code>--output</code>, <code>--count</code>, <code>--help</code>,
+          and a <code>--</code> end-of-options marker.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Greet with options (short)</h3>
+    <p>Use <code>getopts</code> with required <code>-n NAME</code>, optional <code>-g GREETING</code> and
+       <code>-u</code> for upper-case.</p>
+    <h3>Task 2 — Greet with options (long)</h3>
+    <p>Same behavior using <code>--name</code> / <code>--greeting</code> / <code>--upper</code>.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

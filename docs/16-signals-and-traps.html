@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>16. Signals & Traps — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="16">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 16</div>
+    <h1>Signals &amp; Traps</h1>
+
+    <h2>Overview</h2>
+    <p>A signal is an asynchronous notification: Ctrl-C sends <code>SIGINT</code>, <code>kill</code>
+       sends <code>SIGTERM</code> by default. <code>trap</code> registers a handler for a signal (or for
+       the pseudo-signals <code>EXIT</code>, <code>ERR</code>, <code>DEBUG</code>, <code>RETURN</code>).
+       This is how scripts clean up tempfiles, release locks, and exit gracefully.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>The <code>trap</code> builtin</h3>
+<pre class="bash"><code>trap 'commands' SIGNAL [SIGNAL...]
+trap '' SIGNAL          # ignore the signal entirely
+trap - SIGNAL           # reset to the default handler
+trap                    # list current traps</code></pre>
+
+    <h3>Common signals</h3>
+    <table>
+      <tr><th>Name</th><th>Number</th><th>Meaning</th></tr>
+      <tr><td><code>HUP</code></td><td>1</td><td>terminal closed / config reload convention</td></tr>
+      <tr><td><code>INT</code></td><td>2</td><td>Ctrl-C from terminal</td></tr>
+      <tr><td><code>QUIT</code></td><td>3</td><td>Ctrl-\</td></tr>
+      <tr><td><code>KILL</code></td><td>9</td><td>uncatchable — process dies immediately</td></tr>
+      <tr><td><code>TERM</code></td><td>15</td><td>default <code>kill</code> signal; "please exit"</td></tr>
+      <tr><td><code>USR1/USR2</code></td><td>10/12</td><td>application-defined</td></tr>
+    </table>
+    <p>By convention, an exit caused by signal <code>N</code> sets <code>$?</code> to <code>128 + N</code>
+       (so Ctrl-C → 130).</p>
+
+    <h3>Pseudo-signals</h3>
+    <table>
+      <tr><th>Name</th><th>Fires when…</th></tr>
+      <tr><td><code>EXIT</code></td><td>The shell is about to exit, for any reason.</td></tr>
+      <tr><td><code>ERR</code></td><td>A simple command exits non-zero (when <code>set -e</code> would have exited).</td></tr>
+      <tr><td><code>DEBUG</code></td><td>Before every simple command (good for tracing).</td></tr>
+      <tr><td><code>RETURN</code></td><td>When a function or sourced file returns.</td></tr>
+    </table>
+
+    <h3>The tempfile + EXIT-trap idiom</h3>
+<pre class="bash"><code>tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+# ... use $tmp freely; it's guaranteed to be removed ...</code></pre>
+    <p>The <code>EXIT</code> trap runs whether the script reaches the end, receives Ctrl-C, hits an error,
+       or calls <code>exit</code> explicitly. It is the most useful trap in shell scripting.</p>
+
+    <h3>Combining handlers</h3>
+<pre class="bash"><code>cleanup() {
+  rm -rf "$workdir"
+}
+trap cleanup EXIT INT TERM</code></pre>
+    <p>The handler runs <em>once per signal received</em>; if you exit from within the handler, the
+       EXIT trap still fires too (so an EXIT cleanup is the safe place to do removal).</p>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-trap-exit.sh</strong> — registers an <code>EXIT</code> trap that removes a
+          tempfile.</li>
+      <li><strong>02-trap-int.sh</strong> — catches Ctrl-C, prints a message, and exits with the
+          conventional <code>130</code>.</li>
+      <li><strong>03-multiple-signals.sh</strong> — one handler for <code>EXIT INT TERM</code>,
+          ignoring <code>HUP</code>, and a tiny <code>ERR</code> trap demo.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Self-cleaning tempdir</h3>
+    <p>Create a <code>mktemp -d</code>, use it, and rely on an <code>EXIT</code> trap to remove it.</p>
+    <h3>Task 2 — Graceful Ctrl-C</h3>
+    <p>Loop forever; on <code>INT</code> print a summary and exit <code>130</code>.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>

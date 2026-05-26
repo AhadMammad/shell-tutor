@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>10. String Manipulation — Shell Tutor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-lesson="10">
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content">
+    <div class="nav-buttons"></div>
+    <div class="lesson-num">Lesson 10</div>
+    <h1>String Manipulation</h1>
+
+    <h2>Overview</h2>
+    <p>Bash's <em>parameter expansion</em> lets you slice, trim, replace, and case-convert strings
+       <em>without forking external tools</em>. It's fast, has no quoting pitfalls of subshells, and is
+       a key skill for clean scripts.</p>
+
+    <h2>Concepts</h2>
+
+    <h3>Length</h3>
+<pre class="bash"><code>s="hello"
+echo "${#s}"        # 5</code></pre>
+
+    <h3>Substrings: <code>${var:offset:length}</code></h3>
+<pre class="bash"><code>s="Hello, world!"
+echo "${s:0:5}"     # Hello
+echo "${s:7}"       # world!
+echo "${s: -6}"     # world!   — space before -6 is required</code></pre>
+
+    <h3>Case conversion (Bash 4+)</h3>
+    <table>
+      <tr><th>Form</th><th>Effect</th></tr>
+      <tr><td><code>${var^^}</code></td><td>upper-case all</td></tr>
+      <tr><td><code>${var,,}</code></td><td>lower-case all</td></tr>
+      <tr><td><code>${var^}</code></td><td>upper-case first char</td></tr>
+      <tr><td><code>${var,}</code></td><td>lower-case first char</td></tr>
+    </table>
+
+    <h3>Prefix / suffix removal</h3>
+    <table>
+      <tr><th>Form</th><th>Effect (pat is a <em>glob</em>)</th></tr>
+      <tr><td><code>${var#pat}</code></td><td>remove <em>shortest</em> matching prefix</td></tr>
+      <tr><td><code>${var##pat}</code></td><td>remove <em>longest</em> matching prefix</td></tr>
+      <tr><td><code>${var%pat}</code></td><td>remove <em>shortest</em> matching suffix</td></tr>
+      <tr><td><code>${var%%pat}</code></td><td>remove <em>longest</em> matching suffix</td></tr>
+    </table>
+<pre class="bash"><code>p="/var/log/syslog.1"
+echo "${p##*/}"     # syslog.1   — drop everything up to last /
+echo "${p%/*}"      # /var/log   — drop trailing /name
+echo "${p##*.}"     # 1          — extension only</code></pre>
+
+    <h3>Substitution</h3>
+    <table>
+      <tr><th>Form</th><th>Effect</th></tr>
+      <tr><td><code>${var/pat/repl}</code></td><td>replace <em>first</em> match</td></tr>
+      <tr><td><code>${var//pat/repl}</code></td><td>replace <em>all</em> matches</td></tr>
+      <tr><td><code>${var/#pat/repl}</code></td><td>replace only if <em>at the start</em></td></tr>
+      <tr><td><code>${var/%pat/repl}</code></td><td>replace only if <em>at the end</em></td></tr>
+    </table>
+<pre class="bash"><code>s="banana bread"
+echo "${s//a/X}"           # bXnXnX breXd
+echo "${s/#banana/apple}"  # apple bread</code></pre>
+
+    <h3>Defaults and assignment via expansion</h3>
+    <table>
+      <tr><th>Form</th><th>Behavior</th></tr>
+      <tr><td><code>${var:-DEFAULT}</code></td><td>Use DEFAULT if var is unset or empty.</td></tr>
+      <tr><td><code>${var:=DEFAULT}</code></td><td>Use DEFAULT and <em>assign</em> it to var.</td></tr>
+      <tr><td><code>${var:?MSG}</code></td><td>Error with MSG and exit if var is unset/empty. Great for required args.</td></tr>
+      <tr><td><code>${var:+ALT}</code></td><td>Use ALT only if var is set and non-empty (else empty).</td></tr>
+    </table>
+
+    <h2>Workflow: example scripts</h2>
+    <ol>
+      <li><strong>01-length-and-slicing.sh</strong> — <code>${#s}</code>, substring slicing,
+          <code>^^</code> / <code>,,</code> case conversion.</li>
+      <li><strong>02-trim-prefix-suffix.sh</strong> — every <code>#</code>/<code>##</code>/<code>%</code>/<code>%%</code>
+          form on real paths and a URL.</li>
+      <li><strong>03-replace.sh</strong> — single / global / anchored replacement, whitespace trimming,
+          and default-value expansions.</li>
+    </ol>
+
+    <h2>Tasks</h2>
+    <h3>Task 1 — Path parts</h3>
+    <p>Use parameter expansion only to split a path into directory, basename, and extension.</p>
+    <h3>Task 2 — Slugify</h3>
+    <p>Turn an arbitrary string into a URL-safe slug using lower-casing and character-class
+       substitution.</p>
+
+    <div class="nav-buttons"></div>
+  </main>
+</div>
+<script src="assets/nav.js"></script>
+<script src="assets/highlight.js"></script>
+</body>
+</html>
